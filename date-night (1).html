@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Date Night</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    background: #FDF8F6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    color: #2C2C2A;
+  }
+
+  .date-planner {
+    max-width: 500px;
+    width: 100%;
+  }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #888780;
+    margin-bottom: 6px;
+  }
+
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    color: #2C2C2A;
+    margin: 0 0 1.75rem;
+    line-height: 1.25;
+  }
+
+  .step-title em {
+    font-style: italic;
+    color: #C4736A;
+  }
+
+  .choice-grid { display: grid; gap: 10px; }
+  .choice-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .choice-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .choice-card {
+    background: #fff;
+    border: 1px solid #E8E4DF;
+    border-radius: 14px;
+    padding: 1.2rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    text-align: center;
+    user-select: none;
+  }
+
+  .choice-card:hover {
+    border-color: #C4736A;
+    transform: translateY(-2px);
+  }
+
+  .choice-card.selected {
+    border: 2px solid #C4736A;
+    background: #FDF5F4;
+  }
+
+  .choice-icon { font-size: 24px; margin-bottom: 7px; display: block; }
+
+  .choice-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: #2C2C2A;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .choice-sub { font-size: 11px; color: #888780; letter-spacing: 0.05em; }
+
+  .next-btn {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 0.85rem;
+    font-family: 'Lato', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: #C4736A;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.12s, background 0.15s;
+  }
+
+  .next-btn.visible { opacity: 1; pointer-events: all; }
+  .next-btn:hover { background: #B3645B; transform: translateY(-1px); }
+  .next-btn:active { transform: scale(0.98); }
+
+  .progress-dots { display: flex; gap: 7px; margin-bottom: 1.75rem; }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #D3D1C7;
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  .dot.done { background: #C4736A; }
+  .dot.active { background: #C4736A; transform: scale(1.5); }
+
+  .summary-card {
+    background: #fff;
+    border: 1px solid #E8E4DF;
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #F1EFE8;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+
+  .summary-key {
+    color: #888780;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .summary-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: #2C2C2A;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 0.75rem;
+    font-family: 'Lato', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: transparent;
+    color: #888780;
+    border: 1px solid #D3D1C7;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 0.5rem;
+  }
+
+  .reset-btn:hover { background: #F1EFE8; }
+
+  .confetti-line {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: #C4736A;
+    margin: 0 0 1.25rem;
+  }
+</style>
+</head>
+<body>
+<div class="date-planner">
+  <div class="progress-dots">
+    <div class="dot active" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+  </div>
+
+  <div class="step active" id="step-0">
+    <p class="step-label">Step 1 of 3</p>
+    <h2 class="step-title">Which day suits you, <em>Suze?</em></h2>
+    <div class="choice-grid cols-2">
+      <div class="choice-card" data-step="0" data-val="Saturday" onclick="pick(this)">
+        <span class="choice-icon">☀️</span>
+        <span class="choice-name">Saturday</span>
+        <span class="choice-sub">Weekend starts here</span>
+      </div>
+      <div class="choice-card" data-step="0" data-val="Sunday" onclick="pick(this)">
+        <span class="choice-icon">🌞</span>
+        <span class="choice-name">Sunday</span>
+        <span class="choice-sub">A lazy, lovely day</span>
+      </div>
+    </div>
+    <button class="next-btn" id="next-0" onclick="nextStep(1)">Continue</button>
+  </div>
+
+  <div class="step" id="step-1">
+    <p class="step-label">Step 2 of 3</p>
+    <h2 class="step-title">What time of day <em>feels right?</em></h2>
+    <div class="choice-grid cols-3">
+      <div class="choice-card" data-step="1" data-val="Morning" onclick="pick(this)">
+        <span class="choice-icon">☕</span>
+        <span class="choice-name">Morning</span>
+        <span class="choice-sub">Breakfast</span>
+      </div>
+      <div class="choice-card" data-step="1" data-val="Afternoon" onclick="pick(this)">
+        <span class="choice-icon">🍔</span>
+        <span class="choice-name">Afternoon</span>
+        <span class="choice-sub">Lunch</span>
+      </div>
+      <div class="choice-card" data-step="1" data-val="Evening" onclick="pick(this)">
+        <span class="choice-icon">🍷</span>
+        <span class="choice-name">Evening</span>
+        <span class="choice-sub">Dinner</span>
+      </div>
+    </div>
+    <button class="next-btn" id="next-1" onclick="nextStep(2)">Continue</button>
+  </div>
+
+  <div class="step" id="step-2">
+    <p class="step-label">Step 3 of 3</p>
+    <h2 class="step-title">And what's the <em>vibe?</em></h2>
+    <div class="choice-grid cols-3">
+      <div class="choice-card" data-step="2" data-val="Coffee" onclick="pick(this)">
+        <span class="choice-icon">☕</span>
+        <span class="choice-name">Coffee</span>
+        <span class="choice-sub">Cosy & calm</span>
+      </div>
+      <div class="choice-card" data-step="2" data-val="Food" onclick="pick(this)">
+        <span class="choice-icon">🍽️</span>
+        <span class="choice-name">Food</span>
+        <span class="choice-sub">Good eats</span>
+      </div>
+      <div class="choice-card" data-step="2" data-val="Drinks" onclick="pick(this)">
+        <span class="choice-icon">🍸</span>
+        <span class="choice-name">Drinks</span>
+        <span class="choice-sub">Cocktails & vibes</span>
+      </div>
+    </div>
+    <button class="next-btn" id="next-2" onclick="showSummary()">See the plan ✨</button>
+  </div>
+
+  <div class="step" id="step-summary">
+    <p class="confetti-line">Your perfect date ✨</p>
+    <div class="summary-card">
+      <div class="summary-row">
+        <span class="summary-key">Day</span>
+        <span class="summary-val" id="s-day">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Time</span>
+        <span class="summary-val" id="s-time">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Occasion</span>
+        <span class="summary-val" id="s-meal">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Vibe</span>
+        <span class="summary-val" id="s-vibe">—</span>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="reset()">Start over</button>
+  </div>
+</div>
+
+<script>
+  const picks = {};
+  const icons = { Saturday: '☀️', Sunday: '🌞', Morning: '☕', Afternoon: '🍔', Evening: '🍷', Coffee: '☕', Food: '🍽️', Drinks: '🍸' };
+  const meals = { Morning: 'Breakfast', Afternoon: 'Lunch', Evening: 'Dinner' };
+
+  function pick(el) {
+    const step = el.dataset.step;
+    document.querySelectorAll('[data-step="' + step + '"]').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    picks[step] = el.dataset.val;
+    const btn = document.getElementById('next-' + step);
+    if (btn) btn.classList.add('visible');
+  }
+
+  function nextStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+    for (let i = 0; i < 3; i++) {
+      const d = document.getElementById('d' + i);
+      d.className = 'dot';
+      if (i < n) d.classList.add('done');
+      else if (i === n) d.classList.add('active');
+    }
+  }
+
+  function showSummary() {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-summary').classList.add('active');
+    document.querySelectorAll('.dot').forEach(d => { d.className = 'dot done'; });
+    const day = picks['0'], time = picks['1'], vibe = picks['2'];
+    document.getElementById('s-day').innerHTML = icons[day] + ' ' + day;
+    document.getElementById('s-time').innerHTML = icons[time] + ' ' + time;
+    document.getElementById('s-meal').innerHTML = icons[time] + ' ' + meals[time];
+    document.getElementById('s-vibe').innerHTML = icons[vibe] + ' ' + vibe;
+  }
+
+  function reset() {
+    for (const k in picks) delete picks[k];
+    document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.next-btn').forEach(b => b.classList.remove('visible'));
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-0').classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => { d.className = 'dot'; if (i === 0) d.classList.add('active'); });
+  }
+</script>
+</body>
+</html>
